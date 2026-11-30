@@ -24,7 +24,7 @@ var appZoom=1;
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Греческий">
-<meta name="build" content="2026-11-27-2">
+<meta name="build" content="2026-11-30-1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Шрифт подключается без блокировки отрисовки: media=print, после загрузки — all. Без сети
@@ -323,9 +323,9 @@ input[type=text].big{font-family:var(--display);font-size:24px;text-align:center
   <main id="screen"></main>
   <footer id="actions"></footer>
 </div>
-<script src="words.js?v=2026-11-27-2"></script>
-<script src="sentences.js?v=2026-11-27-2"></script>
-<script src="grammar.js?v=2026-11-27-2"></script>
+<script src="words.js?v=2026-11-30-1"></script>
+<script src="sentences.js?v=2026-11-30-1"></script>
+<script src="grammar.js?v=2026-11-30-1"></script>
 <script>
 (function(){
 'use strict';
@@ -474,7 +474,7 @@ function pickSentence(w){
 /* Упражнения на падежи (grammar.js): cases — винительный, gen — родительный, формат одинаковый:
    [предложение с пропусками, полное предложение, перевод]. cs — набор падежей сеанса: acc, gen
    или all (оба вперемешку, режим «Падежи: пишем»). */
-var CASE_SETS={acc:{src:'cases',t:'Винительный падеж',ru:'винительного падежа'},gen:{src:'gen',t:'Родительный падеж',ru:'родительного падежа'},prep:{src:'prep',t:'Предлоги',ru:'предлогов'},mix:{src:'mix',t:'Всё вместе',ru:'падежей, предлоги и окончания глаголов'},plural:{t:'Множественное число'},conj:{t:'Спряжение глагола'}};
+var CASE_SETS={acc:{src:'cases',t:'Винительный падеж',ru:'винительного падежа'},gen:{src:'gen',t:'Родительный падеж',ru:'родительного падежа'},prep:{src:'prep',t:'Предлоги',ru:'предлогов'},mix:{src:'mix',t:'Всё вместе',ru:'падежей, предлоги, окончания глаголов и прилагательных'},plural:{t:'Множественное число'},conj:{t:'Спряжение глагола'}};
 function caseKinds(cs){return cs==='all'?['acc','gen']:[cs||'acc'];}
 function casesFor(w,k){var c=CASE_SETS[k||'acc'];return (c&&c.src&&GRAMMAR[c.src]&&GRAMMAR[c.src][w.gr])||[];}
 function hasCases(w,cs){return caseKinds(cs).some(function(k){return casesFor(w,k).length;});}
@@ -966,6 +966,18 @@ var GEN_END={m:'Родительный падеж, мужской род: -ος 
 var NU_RULE=' ν у τη(ν) и στη(ν) остаётся перед гласной и перед κ, π, τ, ξ, ψ, μπ, ντ, γκ (την κουζίνα, στην πόλη), перед остальными согласными отпадает (τη σαλάτα, στη θάλασσα).';
 function wordGender(w){return /^(ο|οι) /.test(w.gr)?'m':/^η /.test(w.gr)?'f':'n';}
 var PREP_RULES=[['για','Предлог για («для, ради») с артиклем не сливается: για τον, για τη(ν), για το.'],['χωρίς','Предлог χωρίς («без») обычно стоит без артикля: χωρίς ζάχαρη, χωρίς γάλα.'],['μετά','Предлог μετά («после»): μετά το φαγητό, μετά τη δουλειά.'],['πριν','πριν («до, перед») употребляется как πριν από: πριν από το φαγητό.'],['προς','Предлог προς («к, в направлении»): προς το σπίτι.'],['μέχρι','Предлог μέχρι («до»): μέχρι τις έξι, μέχρι το σπίτι.'],['κάτω','κάτω από («под»): κάτω από το τραπέζι.'],['πάνω','πάνω σε («на поверхности»): πάνω στο τραπέζι.'],['δίπλα','δίπλα σε («рядом с»): δίπλα στο σπίτι.'],['κοντά','κοντά σε («близко к»): κοντά στη θάλασσα.'],['μέσω','Предлог μέσω («через, посредством»): μέσω διαδικτύου, μέσω του κέντρου.',1],['εξαιτίας','Предлог εξαιτίας («из-за»): εξαιτίας της βροχής.',1],['λόγω','Предлог λόγω («по причине»), часто без артикля: λόγω ασθένειας, λόγω του καιρού.',1]];
+function adjForm(gr,code,adja){
+  var m=/^([mfn])(p?)(a?)$/.exec(code||'');if(!m)return null;var gd=m[1],pl=!!m[2],acc=!!m[3],st,e;
+  if(/ής$/.test(gr)){st=gr.slice(0,-2);e=pl?(gd==='n'?'ή':'είς'):(gd==='n'?'ές':(acc?'ή':'ής'));return st+e;}
+  if(/ύς$/.test(gr)){st=gr.slice(0,-2);e=pl?(gd==='m'?(acc?'ιούς':'ιοί'):gd==='f'?'ιές':'ιά'):(gd==='m'?(acc?'ύ':'ύς'):gd==='f'?'ιά':'ύ');return st+e;}
+  var x=/(ός|ος)$/.exec(gr);if(!x)return null;st=gr.slice(0,-2);var s=x[1]==='ός';
+  var fa=/[αεηιουωάέήίόύώ]$/.test(st)||(adja||[]).indexOf(gr)>=0;
+  e=pl?(gd==='m'?(acc?(s?'ούς':'ους'):(s?'οί':'οι')):gd==='f'?(s?'ές':'ες'):(s?'ά':'α')):(gd==='m'?(acc?(s?'ό':'ο'):(s?'ός':'ος')):gd==='f'?(fa?(s?'ά':'α'):(s?'ή':'η')):(s?'ό':'ο'));
+  return st+e;}
+var ADJ_RULES={i:'Тип -ος, -η, -ο (καλός, καλή, καλό); во множественном числе -οι, -ες, -α (καλοί, καλές, καλά).',a:'Тип -ος, -α, -ο (ωραίος, ωραία, ωραίο): женский род на -α после гласной и у заимствованных слов (μοντέρνα); во множественном числе -οι, -ες, -α (ωραίοι, ωραίες, ωραία).',is:'Тип -ής, -ής, -ές (ευτυχής, ευτυχής, ευτυχές): мужской и женский род совпадают; во множественном числе -είς, -είς, -ή (ευτυχείς, ευτυχείς, ευτυχή).',ys:'Тип -ύς, -ιά, -ύ (βαθύς, βαθιά, βαθύ); во множественном числе -ιοί, -ιές, -ιά (βαθιοί, βαθιές, βαθιά).'};
+function adjType(gr){return /ής$/.test(gr)?'is':/ύς$/.test(gr)?'ys':adjForm(gr,'f',GRAMMAR.adja).slice(-1).replace('ά','α')==='α'?'a':'i';}
+function ruleAdj(gr,code){var t=adjType(gr),acc=/a$/.test(code)&&/^m/.test(code);
+  return 'Прилагательное согласуется с существительным в роде, числе и падеже. '+gr+': '+ADJ_RULES[t]+(acc?' В винительном падеже мужской род меняется как существительное: '+(t==='is'?'-ής → -ή':t==='ys'?'-ύς → -ύ, во множественном числе -ιοί → -ιούς':'-ος → -ο, во множественном числе -οι → -ους')+'.':'');}
 function conjGroup(e){return e.c==='2a'?CONJ_GROUPS[1]:e.c==='2b'?CONJ_GROUPS[2]:CONJ_GROUPS[0];}
 function ruleConj(gr,p){var e=GRAMMAR.verbs[gr]||{};
   if(e.f)return 'Неправильный глагол '+gr+', его формы запоминаются целиком: '+CONJ_PERSONS.map(function(pr,j){return pr+' '+e.f[j];}).join(', ')+'.';
@@ -1001,6 +1013,7 @@ function gapRole(t,gp,i){
 function prepNoun(t,gp,i){
   if(t.k!=='mix')return {gr:t.w.gr,pl:!!(t.e&&accCategory(t.w,t.e)==='p')};
   var m=String(((t.e&&t.e[3])||[])[i+1]||'').split(':');
+  if(m[0]==='adj'&&m[3])return {gr:m[3],pl:/p/.test(m[2]||'')};
   return /^(acc|gen)/.test(m[0])&&m[1]?{gr:m[1],pl:/p$/.test(m[0])}:null;
 }
 /* tok — артикль целиком, если пропуск охватывает только его часть (τ__ → τον): по нему видно, что
@@ -1014,6 +1027,7 @@ function gramRule(t,gp,i){
   if(m[0]==='v')return ruleConj(m[1],+m[2]);
   if(m[0]==='prep'){var n=prepNoun(t,gp,i);return rulePrep(g,n?wordGender(n):null,!!(n&&n.pl));}
   if(m[0]==='pl')return rulePlural({gr:m[1]});
+  if(m[0]==='adj')return ruleAdj(m[1],m[2]||'');
   if(!m[1])return '';
   return ruleCase(g,tok,wordGender({gr:m[1]}),/p$/.test(m[0]),m[0].indexOf('gen')===0);
 }
@@ -1037,6 +1051,8 @@ function gramHow(t,gp,i){
       else if(/\s(τον|την|τη|το|τους|τις|τα)$/.test(gl))sp+=' После предлога артикль винительного падежа: '+rod+' → '+last+'.';
       sp+=nuHow(last,gp,i);}
     return sp;}
+  if(m[0]==='adj'){var ac=m[2]||'',agd=ac.charAt(0),apl=/p/.test(ac),aacc=/a$/.test(ac);
+    return 'Найди существительное, к которому относится прилагательное'+(m[3]?': '+m[3]:'')+' — '+GENDER_RU[agd]+' род'+(apl?', множественное число':', единственное число')+(aacc?', винительный падеж':'')+'. Форма для него: '+m[1]+' → '+adjForm(m[1],ac,GRAMMAR.adja)+'.';}
   if(m[0]==='pl'){var w={gr:m[1]};if(!pluralOf(w))return '';var ph=pluralHead(w)||{sg:w.gr,pl:pluralOf(w)},ss=stemSplit(ph.sg,ph.pl);
     return 'Проверь число по переводу: речь о нескольких → множественное число. Род по словарной форме: '+ph.sg+' — '+GENDER_RU[wordGender(w)]+' род. Артикль '+ss.art1+' → '+ss.art2+', окончание '+(ss.end1?'-'+ss.end1:'')+' → '+(ss.end2?'-'+ss.end2:'без изменений')+': '+ph.sg+' → '+ph.pl+'.';}
   if(!m[1])return '';
@@ -2038,6 +2054,26 @@ function endingsHtml(){
   }).join('');
   return h;
 }
+/* Окончания прилагательных: по презентации к уроку 13 (модуль 4.1) */
+var ADJ_TYPES=[['-ος, -η, -ο','καλός','καλή','καλό'],['-ος, -α, -ο','ωραίος','ωραία','ωραίο'],['-ής, -ής, -ές','ευτυχής','ευτυχής','ευτυχές'],['-ύς, -ιά, -ύ','βαθύς','βαθιά','βαθύ'],['заимств.','μοντέρνος','μοντέρνα','μοντέρνο']];
+var ADJ_PL=[
+  ['Мужской',[['-ος','-οι','καλός','хороший','καλοί','хорошие'],['-ής','-είς','ευτυχής','счастливый','ευτυχείς','счастливые'],['-ύς','-ιοί','βαθύς','глубокий','βαθιοί','глубокие']]],
+  ['Женский',[['-η','-ες','καλή','хорошая','καλές','хорошие'],['-α','-ες','ωραία','красивая','ωραίες','красивые'],['-ής','-είς','υγιής','здоровая','υγιείς','здоровые'],['-ιά','-ιές','βαθιά','глубокая','βαθιές','глубокие']]],
+  ['Средний',[['-ο','-α','καλό','хорошее','καλά','хорошие'],['-ές','-ή','υγιές','здоровое','υγιή','здоровые'],['-ύ','-ιά','βαθύ','глубокое','βαθιά','глубокие']]]
+];
+var ADJ_EX=[['Ο καλός φίλος χαμογελάει.','Хороший друг улыбается.','Οι καλοί φίλοι χαμογελάνε.','Хорошие друзья улыбаются.'],['Η καλή δασκάλα βοηθάει τον μαθητή.','Хорошая учительница помогает ученику.','Οι καλές δασκάλες βοηθάνε τους μαθητές.','Хорошие учительницы помогают ученикам.'],['Το ωραίο σπίτι έχει κήπο.','У красивого дома есть сад.','Τα ωραία σπίτια έχουν κήπο.','У красивых домов есть сад.'],['Το ευτυχές παιδί παίζει στην αυλή.','Счастливый ребёнок играет во дворе.','Τα ευτυχή παιδιά παίζουν στην αυλή.','Счастливые дети играют во дворе.'],['Η βαθιά λίμνη έχει μυστικά.','У глубокого озера есть тайны.','Οι βαθιές λίμνες έχουν μυστικά.','У глубоких озёр есть тайны.']];
+function adjHtml(){
+  var h='<p class="note">Прилагательное согласуется с существительным в роде, числе и падеже. В словаре оно стоит в мужском роде; по его окончанию виден тип.</p>';
+  h+='<div class="art c4"><span class="h">Тип</span><span class="h">Муж.</span><span class="h">Жен.</span><span class="h">Сред.</span>';
+  h+=ADJ_TYPES.map(function(r){return '<span class="g">'+esc(r[0])+'</span>'+[1,2,3].map(function(i){return '<span class="A E"><span class="ex" data-action="speak" data-text="'+esc(r[i])+'">'+esc(r[i])+'</span></span>';}).join('');}).join('')+'</div>';
+  h+='<p class="note">Женский род на -α бывает после гласной (ωραία, καινούργια, κρύα) и у заимствованных слов (μοντέρνα); в остальных случаях -η (καλή, καθαρή).</p>';
+  h+=ADJ_PL.map(function(g){
+    return '<p class="sub">'+esc(g[0])+' род: единственное → множественное число</p><div class="art c3"><span class="h">Пример</span><span class="h">Ед. ч.</span><span class="h">Мн. ч.</span>'+g[1].map(function(e){return '<span class="small">'+grHtml(e[2],e[3])+' → '+grHtml(e[4],e[5])+'</span><span class="A E">'+esc(e[0])+'</span><span class="A E">'+esc(e[1])+'</span>';}).join('')+'</div>';
+  }).join('');
+  h+='<p class="sub">В предложении</p>'+ADJ_EX.map(function(e){return '<p class="note"><span class="muted">'+grHtml(e[0],e[1])+' → '+grHtml(e[2],e[3])+'</span></p>';}).join('');
+  h+='<p class="note">В винительном падеже меняется прилагательное мужского рода, как и существительное: -ος → -ο, -οι → -ους.<br><span class="muted">'+grHtml('Βλέπω τον καλό φίλο.','Я вижу хорошего друга.')+' '+grHtml('Βλέπω τους καλούς φίλους.','Я вижу хороших друзей.')+'</span></p>';
+  return h;
+}
 /* Падежи: винительный — по презентациям к урокам 2.3 и 2.4, родительный и сводная таблица трёх
    падежей — по таблице к уроку 3.2. */
 var CASE_ART=[['Мужской','ο','τον','του','οι','τους','των'],['Женский','η','τη(ν)','της','οι','τις','των'],['Средний','το','το','του','τα','τα','των']];
@@ -2244,6 +2280,7 @@ function renderCheat(){
     return '<p class="note">'+esc(n[0])+'<br><span class="muted">'+ex+'</span></p>';}).join('')+'</div></details>';
   h+='<details class="sec"><summary>Артикли</summary><div class="body">'+articlesHtml()+'</div></details>';
   h+='<details class="sec"><summary>Окончания существительных</summary><div class="body">'+endingsHtml()+'</div></details>';
+  h+='<details class="sec"><summary>Окончания прилагательных</summary><div class="body">'+adjHtml()+'</div></details>';
   h+='<details class="sec"><summary>Падежи</summary><div class="body">'+casesHtml()+'</div></details>';
   h+='<details class="sec"><summary>Предлоги από, σε, με</summary><div class="body">'+prepHtml()+'</div></details>';
   h+='<details class="sec"><summary>Местоимения</summary><div class="body">'+pronHtml()+'</div></details>';

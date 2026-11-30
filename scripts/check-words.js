@@ -50,6 +50,16 @@ function verbVariants(gr,p){var e=G.verbs[gr];if(!e)return null;var g=gr,f;
   else if(e.c==='2a'){var sa=g.replace(/(άω|ώ)$/,'');f=[sa+'ώ / '+sa+'άω',sa+'άς',sa+'ά / '+sa+'άει',sa+'άμε / '+sa+'ούμε',sa+'άτε',sa+'άνε / '+sa+'ούν / '+sa+'ούνε'];}
   else{var sb=g.replace(/ώ$/,'');f=[sb+'ώ',sb+'είς',sb+'εί',sb+'ούμε',sb+'είτε',sb+'ούν / '+sb+'ούνε'];}
   return String(f[p]||'').split('/').map(function(x){return x.trim().toLowerCase();});}
+// Форма прилагательного для роли adj (тот же расчёт, что в index.html): код — род m/f/n, p — мн. ч., a — винительный.
+function adjForm(gr,code,adja){
+  var m=/^([mfn])(p?)(a?)$/.exec(code||'');if(!m)return null;var gd=m[1],pl=!!m[2],acc=!!m[3],st,e;
+  if(/ής$/.test(gr)){st=gr.slice(0,-2);e=pl?(gd==='n'?'ή':'είς'):(gd==='n'?'ές':(acc?'ή':'ής'));return st+e;}
+  if(/ύς$/.test(gr)){st=gr.slice(0,-2);e=pl?(gd==='m'?(acc?'ιούς':'ιοί'):gd==='f'?'ιές':'ιά'):(gd==='m'?(acc?'ύ':'ύς'):gd==='f'?'ιά':'ύ');return st+e;}
+  var x=/(ός|ος)$/.exec(gr);if(!x)return null;st=gr.slice(0,-2);var s=x[1]==='ός';
+  var fa=/[αεηιουωάέήίόύώ]$/.test(st)||(adja||[]).indexOf(gr)>=0;
+  e=pl?(gd==='m'?(acc?(s?'ούς':'ους'):(s?'οί':'οι')):gd==='f'?(s?'ές':'ες'):(s?'ά':'α')):(gd==='m'?(acc?(s?'ό':'ο'):(s?'ός':'ος')):gd==='f'?(fa?(s?'ά':'α'):(s?'ή':'η')):(s?'ό':'ο'));
+  return st+e;}
+var POS={};S.forEach(function(s){s.words.concat(s.extra||[]).forEach(function(w){POS[w.gr]=w.pos;});});
 var mixN=0;Object.keys(G.mix||{}).forEach(function(k){if(!known[k]){console.log('  ОШИБКА: комбинированное упражнение для слова не из words.js: '+k);errors++;}
   G.mix[k].forEach(function(e){mixN++;var gp=gapParts(e[0],e[1]),roles=e[3]||[];
     if(gp.fixed.map(function(f,i){return f+(gp.gaps[i]||'');}).join('')!==e[1]||gp.gaps.some(function(x){return !x.trim();})){console.log('  ОШИБКА: пропуск не восстанавливается: '+e[0]+' / '+e[1]);errors++;}
@@ -60,6 +70,12 @@ var mixN=0;Object.keys(G.mix||{}).forEach(function(k){if(!known[k]){console.log(
         if(!ok){console.log('  ОШИБКА: форма глагола не совпадает: '+m[1]+' лицо '+m[2]+', пропуск «'+gap+'» ('+e[0]+')');errors++;}}
       else if(m[0]==='prep'){if(!PREP_RE.test(gap)){console.log('  ОШИБКА: в пропуске с ролью prep нет предлога: «'+gap+'» ('+e[0]+')');errors++;}}
       else if(/^(acc|accp|gen|genp|pl)$/.test(m[0])){if(!known[m[1]]){console.log('  ОШИБКА: слово роли не из words.js: '+m[1]+' ('+e[0]+')');errors++;}}
+      else if(m[0]==='adj'){var af=adjForm(m[1],m[2],G.adja);
+        if(POS[m[1]]!=='adj'||!af){console.log('  ОШИБКА: роль adj: нет прилагательного или формы: '+r+' ('+e[0]+')');errors++;return;}
+        var bf=gp.fixed[i],okA=false;for(var q=0;q<=bf.length&&!okA;q++){var sa=bf.slice(q);if(!/\s/.test(sa)&&(sa+gap).toLowerCase()===af.toLowerCase())okA=true;}
+        if(!okA){console.log('  ОШИБКА: форма прилагательного не совпадает: '+r+' → '+af+', пропуск «'+gap+'» ('+e[0]+')');errors++;}
+        var ng=m[3]?(/^(ο|οι) /.test(m[3])?'m':/^η /.test(m[3])?'f':'n'):'';
+        if(!m[3]||!known[m[3]]||(/^(ο|η|το) /.test(m[3])&&ng!==m[2].charAt(0))){console.log('  ОШИБКА: роль adj: существительное не из words.js или род не совпадает: '+r+' ('+e[0]+')');errors++;}}
       else{console.log('  ОШИБКА: неизвестная роль '+r+' ('+e[0]+')');errors++;}});});});
 console.log('Комбинированных упражнений: '+mixN+'.');
 console.log('Упражнений на винительный падеж: '+Object.keys(G.cases||{}).reduce(function(n,k){return n+G.cases[k].length;},0)+', на родительный: '+Object.keys(G.gen||{}).reduce(function(n,k){return n+G.gen[k].length;},0)+', на предлоги: '+Object.keys(G.prep||{}).reduce(function(n,k){return n+G.prep[k].length;},0)+'.');
