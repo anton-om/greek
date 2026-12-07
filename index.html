@@ -24,7 +24,7 @@ var appZoom=1;
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Греческий">
-<meta name="build" content="2026-12-03-1">
+<meta name="build" content="2026-12-07-1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Шрифт подключается без блокировки отрисовки: media=print, после загрузки — all. Без сети
@@ -323,9 +323,9 @@ input[type=text].big{font-family:var(--display);font-size:24px;text-align:center
   <main id="screen"></main>
   <footer id="actions"></footer>
 </div>
-<script src="words.js?v=2026-12-03-1"></script>
-<script src="sentences.js?v=2026-12-03-1"></script>
-<script src="grammar.js?v=2026-12-03-1"></script>
+<script src="words.js?v=2026-12-07-1"></script>
+<script src="sentences.js?v=2026-12-07-1"></script>
+<script src="grammar.js?v=2026-12-07-1"></script>
 <script>
 (function(){
 'use strict';
@@ -2250,6 +2250,10 @@ function pronHtml(){
   h+='<p class="sub">Притяжательные местоимения</p><p class="note">Ставятся после существительного, а у существительного остаётся артикль: ο φίλος μου — мой друг.</p>';
   h+='<div class="art conj"><span class="h">Местоимение</span><span class="h">Перевод</span><span class="h">Пример</span>';
   h+=PRON_POSS.map(function(r){return '<span class="A E">'+esc(r[0])+'</span><span class="small muted">'+esc(r[1])+'</span><span>'+grHtml(r[2],r[3])+'</span>';}).join('')+'</div>';
+  /* Правила из презентации к уроку 16 (модуль 4.4). */
+  h+='<p class="note">Местоимение не меняется по роду и числу предмета: μου — мой, моя, моё, мои. Του — «его» и для мужского, и для среднего рода, τους — «их» для всех родов.</p>';
+  h+='<p class="note">Если есть прилагательное, местоимение ставится после существительного или сразу после прилагательного.<br><span class="muted">'+grHtml('Ο καλός γιατρός μας.','Наш хороший врач.')+' = '+grHtml('Ο καλός μας γιατρός.','Наш хороший врач.')+'<br>'+grHtml('Η μικρή κόρη σας.','Ваша младшая дочь.')+' = '+grHtml('Η μικρή σας κόρη.','Ваша младшая дочь.')+'</span></p>';
+  h+='<p class="note">У слова с ударением на третьем слоге от конца перед местоимением появляется второе ударение на последнем слоге.<br><span class="muted">'+grHtml('Το τετράδιό του είναι καινούργιο.','Его тетрадь новая.')+' '+grHtml('Η οικογένειά μου είναι μεγάλη.','Моя семья большая.')+'</span></p>';
   return h;
 }
 function rulesHtml(rows){return rows.map(function(r){return '<div class="rule"><span class="k">'+esc(r[0])+'</span><span class="v">'+esc(r[1])+'</span><span class="e">'+exHtml(r[2],r[3],r[4])+'</span></div>';}).join('');}
