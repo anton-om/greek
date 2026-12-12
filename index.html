@@ -24,7 +24,7 @@ var appZoom=1;
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Греческий">
-<meta name="build" content="2026-12-07-1">
+<meta name="build" content="2026-12-12-1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Шрифт подключается без блокировки отрисовки: media=print, после загрузки — all. Без сети
@@ -323,9 +323,9 @@ input[type=text].big{font-family:var(--display);font-size:24px;text-align:center
   <main id="screen"></main>
   <footer id="actions"></footer>
 </div>
-<script src="words.js?v=2026-12-07-1"></script>
-<script src="sentences.js?v=2026-12-07-1"></script>
-<script src="grammar.js?v=2026-12-07-1"></script>
+<script src="words.js?v=2026-12-12-1"></script>
+<script src="sentences.js?v=2026-12-12-1"></script>
+<script src="grammar.js?v=2026-12-12-1"></script>
 <script>
 (function(){
 'use strict';
@@ -978,6 +978,11 @@ var ADJ_RULES={i:'Тип -ος, -η, -ο (καλός, καλή, καλό); во 
 function adjType(gr){return /ής$/.test(gr)?'is':/ύς$/.test(gr)?'ys':adjForm(gr,'f',GRAMMAR.adja).slice(-1).replace('ά','α')==='α'?'a':'i';}
 function ruleAdj(gr,code){var t=adjType(gr),acc=/a$/.test(code)&&/^m/.test(code);
   return 'Прилагательное согласуется с существительным в роде, числе и падеже. '+gr+': '+ADJ_RULES[t]+(acc?' В винительном падеже мужской род меняется как существительное: '+(t==='is'?'-ής → -ή':t==='ys'?'-ύς → -ύ, во множественном числе -ιοί → -ιούς':'-ος → -ο, во множественном числе -οι → -ους')+'.':'');}
+/* Указательные местоимения αυτός и εκείνος (роль dem в mix): склоняются как прилагательные на -ος, -η, -ο,
+   в винительном падеже мужского рода единственного числа оканчиваются на -ν (αυτόν, εκείνον). */
+function demForm(gr,code){var f=adjForm(gr,code,[]);return f&&code==='ma'?f+'ν':f;}
+function ruleDem(gr){var f=function(c){return demForm(gr,c);};
+  return 'Указательное местоимение '+gr+' ('+(gr==='εκείνος'?'тот, далёкий предмет':'этот, близкий предмет')+') стоит перед артиклем и согласуется с существительным в роде, числе и падеже: '+f('m')+', '+f('f')+', '+f('n')+'; во множественном числе '+f('mp')+', '+f('fp')+', '+f('np')+'. В винительном падеже меняется мужской род: '+f('ma')+', во множественном числе '+f('mpa')+'.';}
 function conjGroup(e){return e.c==='2a'?CONJ_GROUPS[1]:e.c==='2b'?CONJ_GROUPS[2]:CONJ_GROUPS[0];}
 function ruleConj(gr,p){var e=GRAMMAR.verbs[gr]||{};
   if(e.f)return 'Неправильный глагол '+gr+', его формы запоминаются целиком: '+CONJ_PERSONS.map(function(pr,j){return pr+' '+e.f[j];}).join(', ')+'.';
@@ -1013,7 +1018,7 @@ function gapRole(t,gp,i){
 function prepNoun(t,gp,i){
   if(t.k!=='mix')return {gr:t.w.gr,pl:!!(t.e&&accCategory(t.w,t.e)==='p')};
   var m=String(((t.e&&t.e[3])||[])[i+1]||'').split(':');
-  if(m[0]==='adj'&&m[3])return {gr:m[3],pl:/p/.test(m[2]||'')};
+  if((m[0]==='adj'||m[0]==='dem')&&m[3])return {gr:m[3],pl:/p/.test(m[2]||'')};
   return /^(acc|gen)/.test(m[0])&&m[1]?{gr:m[1],pl:/p$/.test(m[0])}:null;
 }
 /* tok — артикль целиком, если пропуск охватывает только его часть (τ__ → τον): по нему видно, что
@@ -1028,6 +1033,7 @@ function gramRule(t,gp,i){
   if(m[0]==='prep'){var n=prepNoun(t,gp,i);return rulePrep(g,n?wordGender(n):null,!!(n&&n.pl));}
   if(m[0]==='pl')return rulePlural({gr:m[1]});
   if(m[0]==='adj')return ruleAdj(m[1],m[2]||'');
+  if(m[0]==='dem')return ruleDem(m[1]);
   if(!m[1])return '';
   return ruleCase(g,tok,wordGender({gr:m[1]}),/p$/.test(m[0]),m[0].indexOf('gen')===0);
 }
@@ -1053,6 +1059,8 @@ function gramHow(t,gp,i){
     return sp;}
   if(m[0]==='adj'){var ac=m[2]||'',agd=ac.charAt(0),apl=/p/.test(ac),aacc=/a$/.test(ac);
     return 'Найди существительное, к которому относится прилагательное'+(m[3]?': '+m[3]:'')+' — '+GENDER_RU[agd]+' род'+(apl?', множественное число':', единственное число')+(aacc?', винительный падеж':'')+'. Форма для него: '+m[1]+' → '+adjForm(m[1],ac,GRAMMAR.adja)+'.';}
+  if(m[0]==='dem'){var dc=m[2]||'',dgd=dc.charAt(0),dpl=/p/.test(dc),dacc=/a$/.test(dc);
+    return 'Найди существительное, на которое указывает местоимение'+(m[3]?': '+m[3]:'')+' — '+GENDER_RU[dgd]+' род'+(dpl?', множественное число':', единственное число')+(dacc?', винительный падеж':'')+'. Форма для него: '+m[1]+' → '+demForm(m[1],dc)+'.';}
   if(m[0]==='pl'){var w={gr:m[1]};if(!pluralOf(w))return '';var ph=pluralHead(w)||{sg:w.gr,pl:pluralOf(w)},ss=stemSplit(ph.sg,ph.pl);
     return 'Проверь число по переводу: речь о нескольких → множественное число. Род по словарной форме: '+ph.sg+' — '+GENDER_RU[wordGender(w)]+' род. Артикль '+ss.art1+' → '+ss.art2+', окончание '+(ss.end1?'-'+ss.end1:'')+' → '+(ss.end2?'-'+ss.end2:'без изменений')+': '+ph.sg+' → '+ph.pl+'.';}
   if(!m[1])return '';
@@ -2242,6 +2250,10 @@ var PRON_PERS=[['εγώ','я','εγώ είμαι','я есть'],['εσύ','ты
   ['αυτοί','они (м. р.)','αυτοί είναι','они есть'],['αυτές','они (ж. р.)','αυτές είναι','они есть'],['αυτά','они (ср. р.)','αυτά είναι','они есть']];
 var PRON_POSS=[['μου','мой, моя, моё','ο φίλος μου','мой друг'],['σου','твой','το σπίτι σου','твой дом'],['του','его','η μητέρα του','его мать'],
   ['της','её','τα χείλη της','её губы'],['μας','наш','ο κήπος μας','наш сад'],['σας','ваш, Ваш','το όνομά σας','ваше имя'],['τους','их','οι φίλοι τους','их друзья']];
+var PRON_DEM=[
+  ['Этот',[['Муж.','αυτός ο φίλος','αυτοί οι φίλοι'],['Жен.','αυτή η γυναίκα','αυτές οι γυναίκες'],['Сред.','αυτό το παιδί','αυτά τα παιδιά']]],
+  ['Тот',[['Муж.','εκείνος ο φίλος','εκείνοι οι φίλοι'],['Жен.','εκείνη η γυναίκα','εκείνες οι γυναίκες'],['Сред.','εκείνο το παιδί','εκείνα τα παιδιά']]]
+];
 function pronHtml(){
   var h='<p class="note">Личное местоимение обычно опускается: глагол и так показывает лицо (είμαι — я есть). Его ставят для выделения: <b>Εγώ</b> είμαι από τη Ρωσία.</p>';
   h+='<p class="sub">Личные местоимения и είμαι</p><div class="art conj"><span class="h">Местоимение</span><span class="h">Перевод</span><span class="h">С глаголом είμαι</span>';
@@ -2254,6 +2266,14 @@ function pronHtml(){
   h+='<p class="note">Местоимение не меняется по роду и числу предмета: μου — мой, моя, моё, мои. Του — «его» и для мужского, и для среднего рода, τους — «их» для всех родов.</p>';
   h+='<p class="note">Если есть прилагательное, местоимение ставится после существительного или сразу после прилагательного.<br><span class="muted">'+grHtml('Ο καλός γιατρός μας.','Наш хороший врач.')+' = '+grHtml('Ο καλός μας γιατρός.','Наш хороший врач.')+'<br>'+grHtml('Η μικρή κόρη σας.','Ваша младшая дочь.')+' = '+grHtml('Η μικρή σας κόρη.','Ваша младшая дочь.')+'</span></p>';
   h+='<p class="note">У слова с ударением на третьем слоге от конца перед местоимением появляется второе ударение на последнем слоге.<br><span class="muted">'+grHtml('Το τετράδιό του είναι καινούργιο.','Его тетрадь новая.')+' '+grHtml('Η οικογένειά μου είναι μεγάλη.','Моя семья большая.')+'</span></p>';
+  /* Указательные местоимения — по презентации к уроку 17 (модуль 5.1). */
+  h+='<p class="sub">Указательные местоимения</p><p class="note">Αυτός указывает на близкое (этот), εκείνος — на далёкое (тот). Местоимение согласуется с существительным в роде, числе и падеже, а у существительного остаётся артикль.</p>';
+  h+=PRON_DEM.map(function(g){
+    return '<div class="art c3"><span class="h">'+esc(g[0])+'</span><span class="h">Ед. ч.</span><span class="h">Мн. ч.</span>'+g[1].map(function(e){return '<span class="g">'+esc(e[0])+'</span>'+[1,2].map(function(i){return '<span class="small"><span class="ex" data-action="speak" data-text="'+esc(e[i])+'">'+esc(e[i])+'</span></span>';}).join('');}).join('')+'</div>';
+  }).join('');
+  h+='<p class="note">Местоимение стоит перед артиклем или после существительного.<br><span class="muted">'+grHtml('Αυτός ο άντρας.','Этот мужчина.')+' = '+grHtml('Ο άντρας αυτός.','Этот мужчина.')+'<br>'+grHtml('Αυτή η πόρτα.','Эта дверь.')+' = '+grHtml('Η πόρτα αυτή.','Эта дверь.')+'</span></p>';
+  h+='<p class="note">Без существительного местоимение выделяет предмет.<br><span class="muted">'+grHtml('Αυτό είναι το σπίτι μου.','Это мой дом.')+' '+grHtml('Αυτά είναι τα παιδιά σου.','Это твои дети.')+'</span></p>';
+  h+='<p class="note">В винительном падеже меняется мужской род: αυτόν, αυτούς (εκείνον, εκείνους); женский и средний род совпадают с именительным.<br><span class="muted">'+grHtml('Βλέπω αυτόν τον άντρα.','Я вижу этого мужчину.')+' '+grHtml('Πηγαίνω σε αυτή την καφετέρια.','Я хожу в это кафе.')+' '+grHtml('Αγοράζω εκείνο το βιβλίο.','Я покупаю ту книгу.')+'</span></p>';
   return h;
 }
 function rulesHtml(rows){return rows.map(function(r){return '<div class="rule"><span class="k">'+esc(r[0])+'</span><span class="v">'+esc(r[1])+'</span><span class="e">'+exHtml(r[2],r[3],r[4])+'</span></div>';}).join('');}

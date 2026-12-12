@@ -76,6 +76,14 @@ var mixN=0;Object.keys(G.mix||{}).forEach(function(k){if(!known[k]){console.log(
         if(!okA){console.log('  ОШИБКА: форма прилагательного не совпадает: '+r+' → '+af+', пропуск «'+gap+'» ('+e[0]+')');errors++;}
         var ng=m[3]?(/^(ο|οι) /.test(m[3])?'m':/^η /.test(m[3])?'f':'n'):'';
         if(!m[3]||!known[m[3]]||(/^(ο|η|το) /.test(m[3])&&ng!==m[2].charAt(0))){console.log('  ОШИБКА: роль adj: существительное не из words.js или род не совпадает: '+r+' ('+e[0]+')');errors++;}}
+      else if(m[0]==='dem'){
+        // Указательное местоимение (αυτός, εκείνος): склоняется как -ος/-η/-ο, в винительном мужского рода ед. ч. на -ν.
+        var df=/^(αυτός|εκείνος)$/.test(m[1])&&known[m[1]]?adjForm(m[1],m[2],[]):null;if(df&&m[2]==='ma')df+='ν';
+        if(!df){console.log('  ОШИБКА: роль dem: нет местоимения или формы: '+r+' ('+e[0]+')');errors++;return;}
+        var bd=gp.fixed[i],okD=false;for(var qd=0;qd<=bd.length&&!okD;qd++){var sd=bd.slice(qd);if(!/\s/.test(sd)&&(sd+gap).toLowerCase()===df.toLowerCase())okD=true;}
+        if(!okD){console.log('  ОШИБКА: форма местоимения не совпадает: '+r+' → '+df+', пропуск «'+gap+'» ('+e[0]+')');errors++;}
+        var nd=m[3]?(/^(ο|οι) /.test(m[3])?'m':/^η /.test(m[3])?'f':'n'):'';
+        if(!m[3]||!known[m[3]]||(/^(ο|η|το) /.test(m[3])&&nd!==m[2].charAt(0))){console.log('  ОШИБКА: роль dem: существительное не из words.js или род не совпадает: '+r+' ('+e[0]+')');errors++;}}
       else{console.log('  ОШИБКА: неизвестная роль '+r+' ('+e[0]+')');errors++;}});});});
 console.log('Комбинированных упражнений: '+mixN+'.');
 console.log('Упражнений на винительный падеж: '+Object.keys(G.cases||{}).reduce(function(n,k){return n+G.cases[k].length;},0)+', на родительный: '+Object.keys(G.gen||{}).reduce(function(n,k){return n+G.gen[k].length;},0)+', на предлоги: '+Object.keys(G.prep||{}).reduce(function(n,k){return n+G.prep[k].length;},0)+'.');
