@@ -60,8 +60,11 @@ function adjForm(gr,code,adja){
   e=pl?(gd==='m'?(acc?(s?'ούς':'ους'):(s?'οί':'οι')):gd==='f'?(s?'ές':'ες'):(s?'ά':'α')):(gd==='m'?(acc?(s?'ό':'ο'):(s?'ός':'ος')):gd==='f'?(fa?(s?'ά':'α'):(s?'ή':'η')):(s?'ό':'ο'));
   return st+e;}
 var POS={};S.forEach(function(s){s.words.concat(s.extra||[]).forEach(function(w){POS[w.gr]=w.pos;});});
-var mixN=0;Object.keys(G.mix||{}).forEach(function(k){if(!known[k]){console.log('  ОШИБКА: комбинированное упражнение для слова не из words.js: '+k);errors++;}
-  G.mix[k].forEach(function(e){mixN++;var gp=gapParts(e[0],e[1]),roles=e[3]||[];
+// pron: упражнения на местоимения, тот же формат; ключ — слово основной лексики (в сеанс берутся только основные слова).
+var mainWord={};S.forEach(function(s){s.words.forEach(function(w){mainWord[w.gr]=1;});});
+var mixN=0,pronN=0;['mix','pron'].forEach(function(src){Object.keys(G[src]||{}).forEach(function(k){if(!known[k]){console.log('  ОШИБКА: комбинированное упражнение для слова не из words.js: '+k);errors++;}
+  if(src==='pron'&&!mainWord[k]){console.log('  ОШИБКА: упражнение на местоимения для слова не из основной лексики: '+k);errors++;}
+  G[src][k].forEach(function(e){if(src==='pron'){pronN++;if(!(e[3]||[]).some(function(r){return /^(poss:|dem:(αυτός|εκείνος):)/.test(r);})){console.log('  ОШИБКА: в упражнении на местоимения нет роли poss или dem: '+e[0]);errors++;}}else mixN++;var gp=gapParts(e[0],e[1]),roles=e[3]||[];
     if(gp.fixed.map(function(f,i){return f+(gp.gaps[i]||'');}).join('')!==e[1]||gp.gaps.some(function(x){return !x.trim();})){console.log('  ОШИБКА: пропуск не восстанавливается: '+e[0]+' / '+e[1]);errors++;}
     if(roles.length!==gp.gaps.length){console.log('  ОШИБКА: ролей '+roles.length+', пропусков '+gp.gaps.length+': '+e[0]);errors++;}
     roles.forEach(function(r,i){var m=String(r).split(':'),gap=(gp.gaps[i]||'').trim().toLowerCase();
@@ -85,8 +88,9 @@ var mixN=0;Object.keys(G.mix||{}).forEach(function(k){if(!known[k]){console.log(
         if(!okD){console.log('  ОШИБКА: форма местоимения не совпадает: '+r+' → '+df+', пропуск «'+gap+'» ('+e[0]+')');errors++;}
         var nd=m[3]?(/^(ο|οι) /.test(m[3])?'m':/^η /.test(m[3])?'f':'n'):'';
         if(!m[3]||!known[m[3]]||(/^(ο|η|το) /.test(m[3])&&nd!==m[2].charAt(0))){console.log('  ОШИБКА: роль dem: существительное не из words.js или род не совпадает: '+r+' ('+e[0]+')');errors++;}}
-      else{console.log('  ОШИБКА: неизвестная роль '+r+' ('+e[0]+')');errors++;}});});});
-console.log('Комбинированных упражнений: '+mixN+'.');
+      else if(m[0]==='poss'){if(!/^(μου|σου|του|της|μας|σας|τους)$/.test(m[1])||gap!==m[1]){console.log('  ОШИБКА: роль poss: в пропуске не то притяжательное местоимение: '+r+', пропуск «'+gap+'» ('+e[0]+')');errors++;}}
+      else{console.log('  ОШИБКА: неизвестная роль '+r+' ('+e[0]+')');errors++;}});});});});
+console.log('Комбинированных упражнений: '+mixN+', на местоимения: '+pronN+'.');
 console.log('Упражнений на винительный падеж: '+Object.keys(G.cases||{}).reduce(function(n,k){return n+G.cases[k].length;},0)+', на родительный: '+Object.keys(G.gen||{}).reduce(function(n,k){return n+G.gen[k].length;},0)+', на предлоги: '+Object.keys(G.prep||{}).reduce(function(n,k){return n+G.prep[k].length;},0)+'.');
 Object.keys(G.verbs).forEach(function(k){if(!known[k]){console.log('  ОШИБКА: спряжение для слова не из words.js: '+k);errors++;}});
 console.log('Существительных с мн. ч.: '+Object.keys(G.plural).filter(function(k){return G.plural[k];}).length+', глаголов со спряжением: '+Object.keys(G.verbs).length+'.');

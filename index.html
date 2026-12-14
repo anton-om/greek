@@ -24,7 +24,7 @@ var appZoom=1;
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Греческий">
-<meta name="build" content="2026-12-14-1">
+<meta name="build" content="2026-12-14-2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Шрифт подключается без блокировки отрисовки: media=print, после загрузки — all. Без сети
@@ -323,9 +323,9 @@ input[type=text].big{font-family:var(--display);font-size:24px;text-align:center
   <main id="screen"></main>
   <footer id="actions"></footer>
 </div>
-<script src="words.js?v=2026-12-14-1"></script>
-<script src="sentences.js?v=2026-12-14-1"></script>
-<script src="grammar.js?v=2026-12-14-1"></script>
+<script src="words.js?v=2026-12-14-2"></script>
+<script src="sentences.js?v=2026-12-14-2"></script>
+<script src="grammar.js?v=2026-12-14-2"></script>
 <script>
 (function(){
 'use strict';
@@ -474,7 +474,7 @@ function pickSentence(w){
 /* Упражнения на падежи (grammar.js): cases — винительный, gen — родительный, формат одинаковый:
    [предложение с пропусками, полное предложение, перевод]. cs — набор падежей сеанса: acc, gen
    или all (оба вперемешку, режим «Падежи: пишем»). */
-var CASE_SETS={acc:{src:'cases',t:'Винительный падеж',ru:'винительного падежа'},gen:{src:'gen',t:'Родительный падеж',ru:'родительного падежа'},prep:{src:'prep',t:'Предлоги',ru:'предлогов'},mix:{src:'mix',t:'Всё вместе',ru:'падежей, предлоги, окончания глаголов и прилагательных'},plural:{t:'Множественное число'},conj:{t:'Спряжение глагола'}};
+var CASE_SETS={acc:{src:'cases',t:'Винительный падеж',ru:'винительного падежа'},gen:{src:'gen',t:'Родительный падеж',ru:'родительного падежа'},prep:{src:'prep',t:'Предлоги',ru:'предлогов'},mix:{src:'mix',t:'Всё вместе',ru:'падежей, предлоги, окончания глаголов и прилагательных'},pron:{src:'pron',t:'Местоимения',ru:'падежей, притяжательные и указательные местоимения'},plural:{t:'Множественное число'},conj:{t:'Спряжение глагола'}};
 function caseKinds(cs){return cs==='all'?['acc','gen']:[cs||'acc'];}
 function casesFor(w,k){var c=CASE_SETS[k||'acc'];return (c&&c.src&&GRAMMAR[c.src]&&GRAMMAR[c.src][w.gr])||[];}
 function hasCases(w,cs){return caseKinds(cs).some(function(k){return casesFor(w,k).length;});}
@@ -485,8 +485,9 @@ function hasCases(w,cs){return caseKinds(cs).some(function(k){return casesFor(w,
 var ACC_PER_SESSION=25;
 function accWords(cs){var seen={},out=[];BUILTIN.forEach(function(st){st.words.concat(cs==='mix'?(st.extra||[]):[]).forEach(function(w){if(!seen[w.gr]&&hasCases(w,cs)){seen[w.gr]=1;out.push(w);}});});return out;}
 function accCategory(w,e){if(/(^|\s)(τους|τις|τα|των)(\s|$)/.test(e[1])||/(^|\s)(δύο|τρία|τρεις|πολλ)/.test(e[1]))return 'p';return /^ο /.test(w.gr)?'m':/^η /.test(w.gr)?'f':'n';}
-/* Порядок видов в сеансе: каждое второе задание — комбинированное («всё вместе»). */
-function gramKinds(cs,mode){return cs==='gram'?(mode==='say'?['mix','acc','mix','gen','mix','prep','mix','conj']:['mix','acc','mix','gen','mix','prep','mix','plural','mix','conj']):caseKinds(cs);}
+/* Порядок видов в сеансе: примерно каждое второе задание — комбинированное («всё вместе»), четыре из 25 —
+   на местоимения (притяжательные и указательные, grammar.js: pron). */
+function gramKinds(cs,mode){return cs==='gram'?(mode==='say'?['mix','pron','mix','acc','mix','gen','pron','prep','mix','conj']:['mix','pron','mix','acc','mix','gen','pron','prep','mix','plural','mix','conj']):caseKinds(cs);}
 function accItems(cs,pool,mode){
   var kinds=gramKinds(cs,mode),groups={};
   kinds.forEach(function(k){if(groups[k])return;groups[k]=[];
@@ -515,7 +516,7 @@ function accTarget(w){
   if(k==='conj'){var p=it?it.idx:0,cp=conjSplit(w,p),forms=verbForms(w);
     return {gr:PERSONS_GR[p]+' '+cp.stem+cp.ends[0],ru:verbRu(w)[p],show:PERSONS_GR[p]+' '+cp.stem+'___',hint:forms[p].split('/')[0].trim(),k:k,w:w,idx:p,alts:[cp.ends]};}
   var list=casesFor(w,k),e=(it&&list[it.idx])||list[0]||['','',''],alts=null;
-  if(k==='mix'&&e[3]){var gp=gapParts(e[0],e[1]);alts=e[3].map(function(r,i){var m=String(r).split(':');if(m[0]!=='v')return null;
+  if((k==='mix'||k==='pron')&&e[3]){var gp=gapParts(e[0],e[1]);alts=e[3].map(function(r,i){var m=String(r).split(':');if(m[0]!=='v')return null;
     var vars=String((verbForms({gr:m[1]})||[])[+m[2]]||'').split('/').map(function(x){return x.trim();}),before=gp.fixed[i],gap=gp.gaps[i]||'';
     for(var q=0;q<=before.length;q++){var st=before.slice(q);if(/\s/.test(st))continue;if(vars.some(function(v){return norm(st+gap)===norm(v);}))return vars.filter(function(v){return norm(v).indexOf(norm(st))===0;}).map(function(v){return v.slice(st.length);});}
     return null;});}
@@ -625,7 +626,7 @@ var MODE_LIST=[
   {key:'quiz-ru',mode:'quiz',dir:'ru',t:'Варианты ответа: русский → греческий',d:'Выбери греческое слово из шести'},
   {key:'tiles',mode:'tiles',dir:'ru',t:'Учимся писать',d:'Собери слово из букв вразброс'},
   {key:'type',mode:'type',dir:'ru',t:'Пишем сами',d:'Введи греческое слово с клавиатуры'},
-  {key:'gram',mode:'gram',dir:'ru',acc:true,cs:'gram',t:'Грамматика: пишем',d:'25 заданий вперемешку: артикли и окончания падежей, предлоги, множественное число, спряжение; при ошибке — правило'},
+  {key:'gram',mode:'gram',dir:'ru',acc:true,cs:'gram',t:'Грамматика: пишем',d:'25 заданий вперемешку: артикли и окончания падежей, предлоги, притяжательные и указательные местоимения, множественное число, спряжение; при ошибке — правило'},
   {key:'gram-say',mode:'say',dir:'ru',acc:true,cs:'gram',t:'Грамматика вслух',net:true,d:'То же голосом: предложения с пропусками в падежах и предлогах и спряжение глаголов целиком'},
   {key:'say',mode:'say',dir:'gr',t:'Отработка лексики',net:true,d:'Прочитай греческое предложение вслух в микрофон'},
   {key:'say-ru',mode:'say',dir:'ru',t:'Отработка лексики: с русского',net:true,d:'Скажи по-гречески предложение по русскому переводу'},
@@ -947,7 +948,7 @@ function renderGram(w){
   if(!ask&&session.grade!=='exact'&&session.grade!=='hint')h+=gramRulesHtml(t,gp,P);
   return{html:h,foot:ask?'':doneFoot()};
 }
-var GRAM_HINT={acc:'Впиши пропущенные буквы: артикль и окончание. Ударения учитываются.',gen:'Впиши артикль и окончание родительного падежа. Ударения учитываются.',prep:'Впиши предлог с артиклем (στο, στην, από τον, με τη…) и окончание. Ударения учитываются.',plural:'Впиши артикль и окончание множественного числа. Ударения учитываются.',conj:'Впиши окончание глагола для этого лица. Ударения учитываются.',mix:'Впиши всё, чего не хватает: окончания глаголов, предлоги, артикли и окончания. Ударения учитываются.'};
+var GRAM_HINT={acc:'Впиши пропущенные буквы: артикль и окончание. Ударения учитываются.',gen:'Впиши артикль и окончание родительного падежа. Ударения учитываются.',prep:'Впиши предлог с артиклем (στο, στην, από τον, με τη…) и окончание. Ударения учитываются.',plural:'Впиши артикль и окончание множественного числа. Ударения учитываются.',conj:'Впиши окончание глагола для этого лица. Ударения учитываются.',mix:'Впиши всё, чего не хватает: окончания глаголов, предлоги, артикли и окончания. Ударения учитываются.',pron:'Впиши притяжательное местоимение целиком (μου, σου, του, της, μας, σας, τους), окончание указательного (αυτ__, εκείν__) и всё остальное, чего не хватает. Ударения учитываются.'};
 function gapOk(given,gap,alts,acc){return [gap].concat(alts||[]).some(function(x){return norm(given||'',acc)===norm(x,acc);});}
 function checkGram(){
   var w=cur(),t=accTarget(w),gp=gapParts(t.show,t.gr),P=session.parts||{},A=t.alts||[];
@@ -985,6 +986,9 @@ function ruleDem(gr){var f=function(c){return demForm(gr,c);};
   /* Вопросительные слова ποιος и πόσος (урок 5.2) идут той же ролью dem: согласуются так же, но стоят без артикля. */
   if(gr==='ποιος'||gr==='πόσος')return 'Вопросительное слово '+gr+' ('+(gr==='ποιος'?'кто? какой?':'сколько?')+') согласуется с существительным в роде, числе и падеже: '+f('m')+', '+f('f')+', '+f('n')+'; во множественном числе '+f('mp')+', '+f('fp')+', '+f('np')+'. В винительном падеже меняется мужской род: '+f('ma')+', во множественном числе '+f('mpa')+'. Артикль после него не ставится.';
   return 'Указательное местоимение '+gr+' ('+(gr==='εκείνος'?'тот, далёкий предмет':'этот, близкий предмет')+') стоит перед артиклем и согласуется с существительным в роде, числе и падеже: '+f('m')+', '+f('f')+', '+f('n')+'; во множественном числе '+f('mp')+', '+f('fp')+', '+f('np')+'. В винительном падеже меняется мужской род: '+f('ma')+', во множественном числе '+f('mpa')+'.';}
+/* Притяжательные местоимения (роль poss в pron): пропуск — местоимение целиком. */
+var POSS_RU={'μου':'мой, моя, моё, мои','σου':'твой, твоя, твоё, твои','του':'его','της':'её','μας':'наш, наша, наше, наши','σας':'ваш, Ваш','τους':'их'};
+function rulePoss(){return 'Притяжательное местоимение стоит после существительного (или сразу после прилагательного), артикль у существительного остаётся. По роду и числу предмета оно не меняется: '+Object.keys(POSS_RU).map(function(k){return k+' — '+POSS_RU[k].split(',')[0];}).join(', ')+'.';}
 function conjGroup(e){return e.c==='2a'?CONJ_GROUPS[1]:e.c==='2b'?CONJ_GROUPS[2]:CONJ_GROUPS[0];}
 function ruleConj(gr,p){var e=GRAMMAR.verbs[gr]||{};
   if(e.f)return 'Неправильный глагол '+gr+', его формы запоминаются целиком: '+CONJ_PERSONS.map(function(pr,j){return pr+' '+e.f[j];}).join(', ')+'.';
@@ -1009,7 +1013,7 @@ function ruleCase(g,tok,gd,pl,isGen){
    (pl:слово), артикль или окончание падежа (acc, accp, gen, genp: слово). */
 function gapRole(t,gp,i){
   var w=t.w,k=t.k,g=(gp.gaps[i]||'').trim().toLowerCase();
-  if(k==='mix')return String(((t.e&&t.e[3])||[])[i]||'');
+  if(k==='mix'||k==='pron')return String(((t.e&&t.e[3])||[])[i]||'');
   if(k==='conj')return 'v:'+w.gr+':'+t.idx;
   if(k==='plural')return 'pl:'+w.gr;
   if(/^(στ|σε$|σε |από|με$|με )/.test(g)||(k==='prep'&&PREP_RULES.some(function(x){return g.indexOf(x[0])===0;})))return 'prep';
@@ -1018,7 +1022,7 @@ function gapRole(t,gp,i){
 /* Существительное после предлога: в комбинированном задании — следующий пропуск с ролью падежа,
    в задании одного вида — слово задания. */
 function prepNoun(t,gp,i){
-  if(t.k!=='mix')return {gr:t.w.gr,pl:!!(t.e&&accCategory(t.w,t.e)==='p')};
+  if(t.k!=='mix'&&t.k!=='pron')return {gr:t.w.gr,pl:!!(t.e&&accCategory(t.w,t.e)==='p')};
   var m=String(((t.e&&t.e[3])||[])[i+1]||'').split(':');
   if((m[0]==='adj'||m[0]==='dem')&&m[3])return {gr:m[3],pl:/p/.test(m[2]||'')};
   return /^(acc|gen)/.test(m[0])&&m[1]?{gr:m[1],pl:/p$/.test(m[0])}:null;
@@ -1036,6 +1040,7 @@ function gramRule(t,gp,i){
   if(m[0]==='pl')return rulePlural({gr:m[1]});
   if(m[0]==='adj')return ruleAdj(m[1],m[2]||'');
   if(m[0]==='dem')return ruleDem(m[1]);
+  if(m[0]==='poss')return rulePoss();
   if(!m[1])return '';
   return ruleCase(g,tok,wordGender({gr:m[1]}),/p$/.test(m[0]),m[0].indexOf('gen')===0);
 }
@@ -1063,6 +1068,7 @@ function gramHow(t,gp,i){
     return 'Найди существительное, к которому относится прилагательное'+(m[3]?': '+m[3]:'')+' — '+GENDER_RU[agd]+' род'+(apl?', множественное число':', единственное число')+(aacc?', винительный падеж':'')+'. Форма для него: '+m[1]+' → '+adjForm(m[1],ac,GRAMMAR.adja)+'.';}
   if(m[0]==='dem'){var dc=m[2]||'',dgd=dc.charAt(0),dpl=/p/.test(dc),dacc=/a$/.test(dc);
     return 'Найди существительное, '+(/^(ποιος|πόσος)$/.test(m[1])?'к которому относится вопросительное слово':'на которое указывает местоимение')+(m[3]?': '+m[3]:'')+' — '+GENDER_RU[dgd]+' род'+(dpl?', множественное число':', единственное число')+(dacc?', винительный падеж':'')+'. Форма для него: '+m[1]+' → '+demForm(m[1],dc)+'.';}
+  if(m[0]==='poss')return 'Посмотри в переводе, чей это предмет: «'+(POSS_RU[m[1]]||'')+'» → '+m[1]+'. «Свой» переводится по лицу того, кто действует: я → μου, ты → σου, он → του, она → της, мы → μας, вы → σας, они → τους.';
   if(m[0]==='pl'){var w={gr:m[1]};if(!pluralOf(w))return '';var ph=pluralHead(w)||{sg:w.gr,pl:pluralOf(w)},ss=stemSplit(ph.sg,ph.pl);
     return 'Проверь число по переводу: речь о нескольких → множественное число. Род по словарной форме: '+ph.sg+' — '+GENDER_RU[wordGender(w)]+' род. Артикль '+ss.art1+' → '+ss.art2+', окончание '+(ss.end1?'-'+ss.end1:'')+' → '+(ss.end2?'-'+ss.end2:'без изменений')+': '+ph.sg+' → '+ph.pl+'.';}
   if(!m[1])return '';
