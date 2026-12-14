@@ -77,8 +77,9 @@ var mixN=0;Object.keys(G.mix||{}).forEach(function(k){if(!known[k]){console.log(
         var ng=m[3]?(/^(ο|οι) /.test(m[3])?'m':/^η /.test(m[3])?'f':'n'):'';
         if(!m[3]||!known[m[3]]||(/^(ο|η|το) /.test(m[3])&&ng!==m[2].charAt(0))){console.log('  ОШИБКА: роль adj: существительное не из words.js или род не совпадает: '+r+' ('+e[0]+')');errors++;}}
       else if(m[0]==='dem'){
-        // Указательное местоимение (αυτός, εκείνος): склоняется как -ος/-η/-ο, в винительном мужского рода ед. ч. на -ν.
-        var df=/^(αυτός|εκείνος)$/.test(m[1])&&known[m[1]]?adjForm(m[1],m[2],[]):null;if(df&&m[2]==='ma')df+='ν';
+        // Указательное местоимение (αυτός, εκείνος) или вопросительное слово (ποιος, πόσος): склоняется как -ος/-η(-α)/-ο,
+        // в винительном мужского рода ед. ч. на -ν (кроме πόσος: πόσο).
+        var df=/^(αυτός|εκείνος|ποιος|πόσος)$/.test(m[1])&&known[m[1]]?adjForm(m[1],m[2],[]):null;if(df&&m[2]==='ma'&&m[1]!=='πόσος')df+='ν';
         if(!df){console.log('  ОШИБКА: роль dem: нет местоимения или формы: '+r+' ('+e[0]+')');errors++;return;}
         var bd=gp.fixed[i],okD=false;for(var qd=0;qd<=bd.length&&!okD;qd++){var sd=bd.slice(qd);if(!/\s/.test(sd)&&(sd+gap).toLowerCase()===df.toLowerCase())okD=true;}
         if(!okD){console.log('  ОШИБКА: форма местоимения не совпадает: '+r+' → '+df+', пропуск «'+gap+'» ('+e[0]+')');errors++;}

@@ -24,7 +24,7 @@ var appZoom=1;
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Греческий">
-<meta name="build" content="2026-12-12-1">
+<meta name="build" content="2026-12-14-1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Шрифт подключается без блокировки отрисовки: media=print, после загрузки — all. Без сети
@@ -323,9 +323,9 @@ input[type=text].big{font-family:var(--display);font-size:24px;text-align:center
   <main id="screen"></main>
   <footer id="actions"></footer>
 </div>
-<script src="words.js?v=2026-12-12-1"></script>
-<script src="sentences.js?v=2026-12-12-1"></script>
-<script src="grammar.js?v=2026-12-12-1"></script>
+<script src="words.js?v=2026-12-14-1"></script>
+<script src="sentences.js?v=2026-12-14-1"></script>
+<script src="grammar.js?v=2026-12-14-1"></script>
 <script>
 (function(){
 'use strict';
@@ -724,7 +724,7 @@ function renderHome(){
   var lg=learnedCount(set,null,pool);
   var sets=allSets();
   var h=installHtml()+'<div class="hero"><div class="hero-h"><h2>Греческие слова</h2><button class="icon-btn" data-action="settings" aria-label="Настройки">⚙</button></div><p class="muted small">Карточки, письмо и тесты по наборам слов.</p></div>';
-  h+='<h3>Справка</h3><button class="mode" data-action="cheat"><span class="num">Αα</span><span class="txt"><div class="t">Шпаргалка</div><div class="d">Алфавит, ударение, артикли, окончания, падежи, местоимения, спряжение глаголов</div></span><span class="arr">›</span></button>';
+  h+='<h3>Справка</h3><button class="mode" data-action="cheat"><span class="num">Αα</span><span class="txt"><div class="t">Шпаргалка</div><div class="d">Алфавит, ударение, артикли, окончания, падежи, местоимения, вопросы, спряжение глаголов</div></span><span class="arr">›</span></button>';
   if(story)h+='<button class="mode" data-action="story"><span class="num">Я</span><span class="txt"><div class="t">Рассказ о себе</div><div class="d">'+esc((story.title||'Мой рассказ')+': '+story.sections.length+' '+plural(story.sections.length,'раздел','раздела','разделов')+'. Озвучка'+(aiAudioPossible()?' и проверка произношения':'')+' по разделам')+'</div></span><span class="arr">›</span></button>';
   h+='<h3>Набор слов</h3>'+'<div class="setbox">';
   h+='<div class="row"><select id="setSelect" aria-label="Набор слов">'+sets.map(function(s){return '<option value="'+esc(s.id)+'"'+(s.id===set.id?' selected':'')+'>'+esc(s.title)+' ('+s.words.length+')</option>';}).join('')
@@ -980,8 +980,10 @@ function ruleAdj(gr,code){var t=adjType(gr),acc=/a$/.test(code)&&/^m/.test(code)
   return 'Прилагательное согласуется с существительным в роде, числе и падеже. '+gr+': '+ADJ_RULES[t]+(acc?' В винительном падеже мужской род меняется как существительное: '+(t==='is'?'-ής → -ή':t==='ys'?'-ύς → -ύ, во множественном числе -ιοί → -ιούς':'-ος → -ο, во множественном числе -οι → -ους')+'.':'');}
 /* Указательные местоимения αυτός и εκείνος (роль dem в mix): склоняются как прилагательные на -ος, -η, -ο,
    в винительном падеже мужского рода единственного числа оканчиваются на -ν (αυτόν, εκείνον). */
-function demForm(gr,code){var f=adjForm(gr,code,[]);return f&&code==='ma'?f+'ν':f;}
+function demForm(gr,code){var f=adjForm(gr,code,[]);return f&&code==='ma'&&gr!=='πόσος'?f+'ν':f;}
 function ruleDem(gr){var f=function(c){return demForm(gr,c);};
+  /* Вопросительные слова ποιος и πόσος (урок 5.2) идут той же ролью dem: согласуются так же, но стоят без артикля. */
+  if(gr==='ποιος'||gr==='πόσος')return 'Вопросительное слово '+gr+' ('+(gr==='ποιος'?'кто? какой?':'сколько?')+') согласуется с существительным в роде, числе и падеже: '+f('m')+', '+f('f')+', '+f('n')+'; во множественном числе '+f('mp')+', '+f('fp')+', '+f('np')+'. В винительном падеже меняется мужской род: '+f('ma')+', во множественном числе '+f('mpa')+'. Артикль после него не ставится.';
   return 'Указательное местоимение '+gr+' ('+(gr==='εκείνος'?'тот, далёкий предмет':'этот, близкий предмет')+') стоит перед артиклем и согласуется с существительным в роде, числе и падеже: '+f('m')+', '+f('f')+', '+f('n')+'; во множественном числе '+f('mp')+', '+f('fp')+', '+f('np')+'. В винительном падеже меняется мужской род: '+f('ma')+', во множественном числе '+f('mpa')+'.';}
 function conjGroup(e){return e.c==='2a'?CONJ_GROUPS[1]:e.c==='2b'?CONJ_GROUPS[2]:CONJ_GROUPS[0];}
 function ruleConj(gr,p){var e=GRAMMAR.verbs[gr]||{};
@@ -1060,7 +1062,7 @@ function gramHow(t,gp,i){
   if(m[0]==='adj'){var ac=m[2]||'',agd=ac.charAt(0),apl=/p/.test(ac),aacc=/a$/.test(ac);
     return 'Найди существительное, к которому относится прилагательное'+(m[3]?': '+m[3]:'')+' — '+GENDER_RU[agd]+' род'+(apl?', множественное число':', единственное число')+(aacc?', винительный падеж':'')+'. Форма для него: '+m[1]+' → '+adjForm(m[1],ac,GRAMMAR.adja)+'.';}
   if(m[0]==='dem'){var dc=m[2]||'',dgd=dc.charAt(0),dpl=/p/.test(dc),dacc=/a$/.test(dc);
-    return 'Найди существительное, на которое указывает местоимение'+(m[3]?': '+m[3]:'')+' — '+GENDER_RU[dgd]+' род'+(dpl?', множественное число':', единственное число')+(dacc?', винительный падеж':'')+'. Форма для него: '+m[1]+' → '+demForm(m[1],dc)+'.';}
+    return 'Найди существительное, '+(/^(ποιος|πόσος)$/.test(m[1])?'к которому относится вопросительное слово':'на которое указывает местоимение')+(m[3]?': '+m[3]:'')+' — '+GENDER_RU[dgd]+' род'+(dpl?', множественное число':', единственное число')+(dacc?', винительный падеж':'')+'. Форма для него: '+m[1]+' → '+demForm(m[1],dc)+'.';}
   if(m[0]==='pl'){var w={gr:m[1]};if(!pluralOf(w))return '';var ph=pluralHead(w)||{sg:w.gr,pl:pluralOf(w)},ss=stemSplit(ph.sg,ph.pl);
     return 'Проверь число по переводу: речь о нескольких → множественное число. Род по словарной форме: '+ph.sg+' — '+GENDER_RU[wordGender(w)]+' род. Артикль '+ss.art1+' → '+ss.art2+', окончание '+(ss.end1?'-'+ss.end1:'')+' → '+(ss.end2?'-'+ss.end2:'без изменений')+': '+ph.sg+' → '+ph.pl+'.';}
   if(!m[1])return '';
@@ -2276,6 +2278,27 @@ function pronHtml(){
   h+='<p class="note">В винительном падеже меняется мужской род: αυτόν, αυτούς (εκείνον, εκείνους); женский и средний род совпадают с именительным.<br><span class="muted">'+grHtml('Βλέπω αυτόν τον άντρα.','Я вижу этого мужчину.')+' '+grHtml('Πηγαίνω σε αυτή την καφετέρια.','Я хожу в это кафе.')+' '+grHtml('Αγοράζω εκείνο το βιβλίο.','Я покупаю ту книгу.')+'</span></p>';
   return h;
 }
+/* Вопросительные слова и типы вопросов — по презентации к уроку 18 (модуль 5.2). */
+var QUEST_WORDS=[['τι','что?','Τι θέλεις;','Что ты хочешь?'],['ποιος, ποια, ποιο','кто? какой?','Ποιος είναι εδώ;','Кто здесь?'],
+  ['πού','где? куда?','Πού μένεις;','Где ты живёшь?'],['πώς','как?','Πώς σε λένε;','Как тебя зовут?'],
+  ['γιατί','почему? зачем?','Γιατί μαθαίνεις ελληνικά;','Почему ты учишь греческий?'],['πότε','когда?','Πότε έχεις διακοπές;','Когда у тебя каникулы?'],
+  ['πόσος, πόση, πόσο','сколько?','Πόσο κοστίζει αυτό;','Сколько это стоит?']];
+var QUEST_FORMS=[
+  ['Ποιος',[['мужской род','Ποιος είναι ο αγαπημένος σου τραγουδιστής;','Ποιοι είναι οι αγαπημένοι σου αθλητές;'],['женский род','Ποια είναι η αγαπημένη σου εποχή;','Ποιες ξένες γλώσσες ξέρεις;'],['средний род','Ποιο είναι το αγαπημένο σου φαγητό;','Ποια φρούτα σου αρέσουν;']]],
+  ['Πόσος',[['мужской род','Πόσος χρόνος απομένει;','Πόσοι άνθρωποι είναι εδώ;'],['женский род','Πόση ζάχαρη χρειάζεσαι;','Πόσες μέρες μένεις;'],['средний род','Πόσο κοστίζει αυτό;','Πόσα παιδιά παίζουν;']]]
+];
+function questHtml(){
+  var h='<p class="note">Вопросительный знак в греческом — точка с запятой (;). Вопросительные слова πού и πώς пишутся с ударением, в отличие от союзов που и πως.</p>';
+  h+='<p class="sub">Вопросительные слова</p>'+QUEST_WORDS.map(function(r){return '<p class="note"><span class="A E">'+esc(r[0])+'</span> — '+esc(r[1])+'<br><span class="muted">'+grHtml(r[2],r[3])+'</span></p>';}).join('');
+  h+='<p class="sub">Ποιος и πόσος меняются по роду и числу</p><p class="note">Оба слова согласуются с существительным, как прилагательные: ποιος, ποια, ποιο — ποιοι, ποιες, ποια; πόσος, πόση, πόσο — πόσοι, πόσες, πόσα. Единственное число πόσος спрашивает о количестве (сколько сахара), множественное — о числе (сколько людей).</p>';
+  h+=QUEST_FORMS.map(function(g){
+    return g[1].map(function(e){return '<p class="note">'+esc(g[0])+', '+esc(e[0])+' (ед. ч., мн. ч.)<br><span class="muted">'+[1,2].map(function(i){return '<span class="ex" data-action="speak" data-text="'+esc(e[i])+'">'+esc(e[i])+'</span>';}).join('<br>')+'</span></p>';}).join('');
+  }).join('');
+  h+='<p class="note">В винительном падеже меняется мужской род: ποιον, ποιους; πόσο, πόσους.<br><span class="muted">'+grHtml('Ποιον χυμό θέλεις;','Какой сок ты хочешь?')+' '+grHtml('Πόσο καφέ πίνεις κάθε μέρα;','Сколько кофе ты пьёшь каждый день?')+'</span></p>';
+  h+='<p class="sub">Общий вопрос (да / нет)</p><p class="note">Порядок слов не меняется, вопрос передаётся интонацией и знаком «;».<br><span class="muted">'+grHtml('Έχεις αυτοκίνητο;','У тебя есть машина?')+' '+grHtml('Μένεις εδώ;','Ты живёшь здесь?')+'<br>'+grHtml('Είσαι καλά;','Ты в порядке?')+' — '+grHtml('Ναι, είμαι καλά.','Да, я в порядке.')+' / '+grHtml('Όχι, δεν είμαι καλά.','Нет, я не в порядке.')+'</span></p>';
+  h+='<p class="sub">Специальный вопрос</p><p class="note">Вопросительное слово стоит в начале, глагол сразу после него.<br><span class="muted">'+grHtml('Πού πηγαίνεις;','Куда ты идёшь?')+' '+grHtml('Πότε έρχεσαι;','Когда ты придёшь?')+' '+grHtml('Ποια δουλειά κάνεις;','Какую работу ты делаешь?')+' '+grHtml('Γιατί δεν σου αρέσει το παγωτό;','Почему тебе не нравится мороженое?')+'</span></p>';
+  return h;
+}
 function rulesHtml(rows){return rows.map(function(r){return '<div class="rule"><span class="k">'+esc(r[0])+'</span><span class="v">'+esc(r[1])+'</span><span class="e">'+exHtml(r[2],r[3],r[4])+'</span></div>';}).join('');}
 /* Словарь — отдельный экран (кнопка на главном над режимами): слова выбранного набора с учётом
    включённой лексики, частей речи и тем, по алфавиту без учёта артикля; у каждого слова кнопка
@@ -2319,6 +2342,7 @@ function renderCheat(){
   h+='<details class="sec"><summary>Падежи</summary><div class="body">'+casesHtml()+'</div></details>';
   h+='<details class="sec"><summary>Предлоги από, σε, με</summary><div class="body">'+prepHtml()+'</div></details>';
   h+='<details class="sec"><summary>Местоимения</summary><div class="body">'+pronHtml()+'</div></details>';
+  h+='<details class="sec"><summary>Вопросы</summary><div class="body">'+questHtml()+'</div></details>';
   h+='<details class="sec"><summary>Спряжение глаголов</summary><div class="body">'+conjHtml()+'</div></details>';
   h+='<details class="sec"><summary>Числительные</summary><div class="body">'+numsHtml()+'</div></details>';
   h+='</div>';
